@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал записи на приём</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            max-width: 1800px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .slots-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .slots-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .week-navigation {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .week-range {
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .day-column {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background-color: var(--light-color);
+            padding: 10px;
+        }
+        
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .day-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .today-header .day-title {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 3px;
+            padding: 2px 8px;
+        }
+        
+        .weekend-header .day-title {
+            background-color: #f8d9d9;
+            border-radius: 3px;
+            padding: 2px 8px;
+        }
+        
+        .add-slot-btn {
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        
+        .time-slot {
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .time-slot.free {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+        
+        .time-slot.busy {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+        
+        .time-slot:hover {
+            transform: scale(1.03);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        
+        .time-slots-panel {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .appointment-form-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .stats-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .slot-badge {
+            cursor: pointer;
+            margin: 3px;
+        }
+        
+        .slot-badge:hover {
+            opacity: 0.8;
+        }
+        
+        .current-date {
+            background-color: #e3f2fd !important;
+            border: 2px solid var(--primary-color) !important;
+        }
+        
+        .custom-slot {
+            background-color: #e7f4ff;
+            border: 1px dashed #0d6efd;
+        }
+        
+        .remove-slot-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(255,255,255,0.7);
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .slots-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .btn-group-responsive {
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .btn-group-responsive .btn {
+                margin-bottom: 5px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .slots-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .week-navigation {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .week-range {
+                margin: 10px 0;
+            }
+        }
+        
+        .modal-content {
+            border-radius: 10px;
+        }
+        
+        .badge-sm {
+            font-size: 0.7rem;
+        }
+        
+        .appointment-info {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .weekend-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .toast-container {
+            z-index: 1100;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="slots-container">
+                    <div class="slots-header">
+                        <div class="week-navigation">
+                            <button class="btn btn-outline-primary" id="prevWeekBtn">
+                                <i class="bi bi-chevron-left"></i> Пред.
+                            </button>
+                            <div class="week-range" id="currentWeekRange"></div>
+                            <button class="btn btn-outline-primary" id="nextWeekBtn">
+                                След. <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="weekend-toggle">
+                            <input type="checkbox" class="btn-check" id="showWeekendsToggle" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="showWeekendsToggle">Показать выходные</label>
+                        </div>
+                    </div>
+                    
+                    <div class="slots-grid" id="slotsGrid">
+                        <!-- Slots will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="time-slots-panel">
+                    <h4><i class="bi bi-clock"></i> Управление временными слотами</h4>
+                    <div class="mb-3">
+                        <label class="form-label">Стандартные временные слоты:</label>
+                        <div id="timeSlotsContainer">
+                            <span class="badge bg-primary slot-badge" data-time="09:00">09:00</span>
+                            <span class="badge bg-primary slot-badge" data-time="14:00">14:00</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Добавить слот для выбранной даты:</label>
+                        <div class="input-group mb-2">
+                            <input type="date" class="form-control" id="customSlotDate">
+                            <input type="time" class="form-control" id="customSlotTime">
+                            <button class="btn btn-success" id="addCustomSlotBtn"><i class="bi bi-plus-circle"></i> Добавить</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="input-group mb-2">
+                                <input type="time" class="form-control" id="newTimeSlot">
+                                <button class="btn btn-success" id="addTimeSlotBtn"><i class="bi bi-plus-circle"></i> Добавить стандартный слот</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-danger" id="clearTimeSlotsBtn"><i class="bi bi-trash"></i> Сбросить к стандартным слотам</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="appointment-form-panel">
+                    <h4><i class="bi bi-pencil-square"></i> Форма записи</h4>
+                    <form id="appointmentForm">
+                        <input type="hidden" id="editIndex" value="-1">
+                        <div class="mb-3">
+                            <label for="selectedDate" class="form-label">Дата приёма</label>
+                            <input type="date" class="form-control" id="selectedDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="selectedTime" class="form-label">Время приёма</label>
+                            <input type="time" class="form-control" id="selectedTime" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="carBrand" class="form-label">Марка автомобиля</label>
+                            <input type="text" class="form-control" id="carBrand" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="carModel" class="form-label">Модель автомобиля</label>
+                            <input type="text" class="form-control" id="carModel" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="clientName" class="form-label">Имя клиента</label>
+                            <input type="text" class="form-control" id="clientName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Телефон</label>
+                            <input type="tel" class="form-control" id="phone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="comment" class="form-label">Комментарий</label>
+                            <textarea class="form-control" id="comment" rows="2"></textarea>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn"><i class="bi bi-check-circle"></i> Добавить запись</button>
+                            <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display: none;"><i class="bi bi-x-circle"></i> Отменить редактирование</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="stats-panel mt-4">
+                    <h4><i class="bi bi-bar-chart"></i> Статистика</h4>
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="card text-center mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title" id="totalRecords">0</h5>
+                                    <p class="card-text">Всего записей</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card text-center mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title" id="todayRecords">0</h5>
+                                    <p class="card-text">Записей сегодня</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-outline-info btn-sm w-100 mb-2" id="exportBtn">
+                            <i class="bi bi-download"></i> Экспорт данных
+                        </button>
+                        <button class="btn btn-outline-info btn-sm w-100" id="importBtn">
+                            <i class="bi bi-upload"></i> Импорт данных
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm w-100 mt-2" id="clearStorageBtn">
+                            <i class="bi bi-trash"></i> Очистить все данные
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3><i class="bi bi-list-check"></i> Список записей</h3>
+            <div class="input-group mb-3">
+                <input type="date" class="form-control" id="searchDate">
+                <button class="btn btn-outline-secondary" id="searchBtn"><i class="bi bi-search"></i> Поиск по дате</button>
+                <button class="btn btn-outline-secondary" id="showAllBtn"><i class="bi bi-card-list"></i> Показать все</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Дата</th>
+                            <th>Время</th>
+                            <th>Марка</th>
+                            <th>Модель</th>
+                            <th>Клиент</th>
+                            <th>Телефон</th>
+                            <th>Комментарий</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTable">
+                        <!-- Записи будут добавляться здесь -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast уведомления -->
+    <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong class="me-auto">Журнал записей</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                Запись успешно добавлена!
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрытый input для импорта -->
+    <input type="file" id="importFile" accept=".json" style="display: none;">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Вставьте весь ваш оригинальный HTML код до тега script -->
+</head>
+<body>
+    <!-- Вставьте весь ваш оригинальный HTML код body -->
+
+    <script>
+        // Конфигурация - будет автоматически определяться
+        const API_BASE_URL = window.location.origin;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Текущая дата и неделя
+            let currentDate = new Date();
+            let currentWeekStart = new Date(currentDate);
+            currentWeekStart.setDate(currentDate.getDate() - currentDate.getDay() + 1);
+            
+            let showWeekends = false;
+            
+            // Инициализация Toast
+            const toastEl = document.getElementById('liveToast');
+            const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+            
+            // Загрузка данных
+            loadTimeSlots();
+            generateSlotsView();
+            loadAppointments();
+            updateStats();
+            
+            // Установка минимальной даты
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('selectedDate').setAttribute('min', today);
+            document.getElementById('searchDate').setAttribute('min', today);
+            document.getElementById('customSlotDate').setAttribute('min', today);
+            
+            // Обработчики событий
+            document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveAppointment();
+            });
+            
+            document.getElementById('addTimeSlotBtn').addEventListener('click', function() {
+                addTimeSlot();
+            });
+            
+            document.getElementById('addCustomSlotBtn').addEventListener('click', function() {
+                addCustomSlot();
+            });
+            
+            document.getElementById('clearTimeSlotsBtn').addEventListener('click', function() {
+                if (confirm('Сбросить временные слоты к стандартным (09:00 и 14:00)?')) {
+                    resetTimeSlots();
+                }
+            });
+            
+            document.getElementById('searchBtn').addEventListener('click', function() {
+                searchByDate();
+            });
+            
+            document.getElementById('showAllBtn').addEventListener('click', function() {
+                loadAppointments();
+                showToast('Отображены все записи');
+            });
+            
+            document.getElementById('clearStorageBtn').addEventListener('click', function() {
+                if (confirm('ВЫ УВЕРЕНЫ? Это действие удалит ВСЕ записи. Отменить это действие будет невозможно.')) {
+                    clearAllAppointments();
+                }
+            });
+            
+            document.getElementById('prevWeekBtn').addEventListener('click', function() {
+                currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+                generateSlotsView();
+            });
+            
+            document.getElementById('nextWeekBtn').addEventListener('click', function() {
+                currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+                generateSlotsView();
+            });
+            
+            document.getElementById('cancelEditBtn').addEventListener('click', function() {
+                cancelEdit();
+            });
+            
+            document.getElementById('showWeekendsToggle').addEventListener('change', function() {
+                showWeekends = this.checked;
+                generateSlotsView();
+            });
+            
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+            document.getElementById('importBtn').addEventListener('click', function() {
+                document.getElementById('importFile').click();
+            });
+            document.getElementById('importFile').addEventListener('change', importData);
+            
+            // Функция показа уведомления
+            function showToast(message) {
+                document.getElementById('toastMessage').textContent = message;
+                toast.show();
+            }
+            
+            // API функции
+            async function apiRequest(endpoint, options = {}) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...options.headers
+                        },
+                        ...options
+                    });
+                    
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Ошибка сервера');
+                    }
+                    
+                    return await response.json();
+                } catch (error) {
+                    showToast(error.message);
+                    throw error;
+                }
+            }
+            
+            // Функция загрузки временных слотов
+            async function loadTimeSlots() {
+                try {
+                    const timeSlots = await apiRequest('/api/time-slots');
+                    const container = document.getElementById('timeSlotsContainer');
+                    container.innerHTML = '';
+                    
+                    timeSlots.forEach(slot => {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge bg-primary slot-badge';
+                        badge.textContent = slot;
+                        badge.setAttribute('data-time', slot);
+                        badge.addEventListener('click', function() {
+                            document.getElementById('selectedTime').value = slot;
+                        });
+                        container.appendChild(badge);
+                    });
+                } catch (error) {
+                    console.error('Error loading time slots:', error);
+                }
+            }
+            
+            // Функция добавления временного слота
+            async function addTimeSlot() {
+                const newTime = document.getElementById('newTimeSlot').value;
+                if (!newTime) {
+                    showToast('Пожалуйста, введите время');
+                    return;
+                }
+                
+                try {
+                    await apiRequest('/api/time-slots', {
+                        method: 'POST',
+                        body: JSON.stringify({ time: newTime })
+                    });
+                    
+                    loadTimeSlots();
+                    document.getElementById('newTimeSlot').value = '';
+                    showToast('Стандартный слот добавлен');
+                } catch (error) {
+                    // Ошибка уже обработана
+                }
+            }
+            
+            // Функция сброса временных слотов
+            async function resetTimeSlots() {
+                try {
+                    // Удаляем все кастомные слоты
+                    await apiRequest('/api/custom-slots?date=all', {
+                        method: 'DELETE'
+                    });
+                    
+                    // Удаляем все временные слоты кроме стандартных
+                    const timeSlots = await apiRequest('/api/time-slots');
+                    for (const slot of timeSlots) {
+                        if (slot !== '09:00' && slot !== '14:00') {
+                            await apiRequest(`/api/time-slots?time=${slot}`, {
+                                method: 'DELETE'
+                            });
+                        }
+                    }
+                    
+                    loadTimeSlots();
+                    generateSlotsView();
+                    showToast('Временные слоты сброшены к стандартным');
+                } catch (error) {
+                    showToast('Ошибка при сбросе слотов');
+                }
+            }
+            
+            // Остальные функции (generateSlotsView, loadAppointments, saveAppointment, etc.)
+            // должны быть адаптированы аналогично предыдущему примеру
+            // [Здесь должен быть полный JavaScript код из предыдущего ответа]
+            
+        });
+    </script>
+</body>
+</html>
+</body>
+</html>
